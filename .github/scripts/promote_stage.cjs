@@ -51,7 +51,7 @@ async function runStagePromotion({ github, core, context, stage }) {
       "run",
       "python",
       "-m",
-      "banking_fti.governance.cli",
+      "financial_feature_store.governance.cli",
       "plan-promotion",
       "--stage",
       stage,

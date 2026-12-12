@@ -9,7 +9,7 @@ async function tagMainRelease({ github, core, context }) {
   const { owner, repo } = context.repo;
   const releaseTag = execFileSync(
     "uv",
-    ["run", "python", "-m", "banking_fti.governance.cli", "resolve-release-tag", "--commit-ref", "HEAD"],
+    ["run", "python", "-m", "financial_feature_store.governance.cli", "resolve-release-tag", "--commit-ref", "HEAD"],
     { encoding: "utf8" },
   ).trim();
 

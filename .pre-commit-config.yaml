@@ -21,7 +21,7 @@ repos:
     hooks:
       - id: pytest-cov
         name: pytest with coverage threshold
-        entry: uv run pytest --cov=src/banking_fti --cov-report=term-missing --cov-fail-under=90 -q
+        entry: uv run pytest --cov=src/financial_feature_store --cov-report=term-missing --cov-fail-under=90 -q
         language: system
         types: [python]
         pass_filenames: false

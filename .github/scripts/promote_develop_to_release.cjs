@@ -81,7 +81,7 @@ async function runDevelopToRelease({ github, core, context }) {
     "run",
     "python",
     "-m",
-    "banking_fti.governance.cli",
+    "financial_feature_store.governance.cli",
     "plan-promotion",
     "--stage",
     "develop-to-release",

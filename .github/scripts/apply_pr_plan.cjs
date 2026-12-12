@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * Apply a GitFlow promotion plan produced by `banking_fti.governance.cli plan-promotion`.
+ * Apply a GitFlow promotion plan produced by `financial_feature_store.governance.cli plan-promotion`.
  * Auto-merge is never enabled; every PR requires manual human review and merge.
  */
 async function applyPrPlan({ github, core, owner, repo, plan, noopMessage }) {
