@@ -4,15 +4,14 @@ Containerized, domain-oriented **Financial Feature Store** pipeline with **Feast
 
 ## Domain & Feature Store Matrix
 
-Pipelines are oriented by **feature store type** (`batch` vs `real_time`) and **financial domain** (`credit`, `fraud`, `aml`, `churn`), modeled after Hopsworks `batch-ai-systems` and `real-time-ai-systems` financial use cases:
+Pipelines are oriented by **feature store type** (`batch` vs `real_time`) and **financial domain** (`credit`, `fraud`, `churn`), modeled after Hopsworks `batch-ai-systems` and `real-time-ai-systems` financial use cases:
 
-| Store Type | Domain | Online Materialization | Reference Use Case |
-| :--- | :--- | :--- | :--- |
-| `batch` | `credit` | No (offline Parquet) | `batch-ai-systems/credit_scores,loan_approval` |
-| `batch` | `fraud` | No (offline Parquet) | `batch-ai-systems/fraud_batch` |
-| `batch` | `churn` | No (offline Parquet) | `batch-ai-systems/churn` |
-| `real_time` | `fraud` | Yes (SQLite online store) | `real-time-ai-systems/fraud_online` |
-| `real_time` | `aml` | Yes (SQLite online store) | `real-time-ai-systems/aml` |
+| Store Type | Domain | Schedule | Online Materialization | Reference Use Case |
+| :--- | :--- | :--- | :--- | :--- |
+| `batch` | `credit` | `@daily` | No (offline Parquet) | `batch-ai-systems/credit_scores,loan_approval` |
+| `batch` | `fraud` | `@daily` | No (offline Parquet) | `batch-ai-systems/fraud_batch` |
+| `batch` | `churn` | `@daily` | No (offline Parquet) | `batch-ai-systems/churn` |
+| `real_time` | `fraud` | `*/5 * * * *` (micro-batch) | Yes (SQLite online store) | `real-time-ai-systems/fraud_online` |
 
 ## GitFlow Branching Model
 

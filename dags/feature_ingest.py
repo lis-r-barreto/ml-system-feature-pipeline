@@ -60,9 +60,10 @@ def build_domain_dag(spec: DomainSpec) -> DAG:
     dag = DAG(
         dag_id=dag_id,
         description=f"[{spec.store_type.upper()} | {spec.domain.upper()}] {spec.description}",
-        schedule=None,
+        schedule=spec.schedule,
         start_date=DEFAULT_START,
         catchup=False,
+        is_paused_upon_creation=False,
         max_active_runs=1,
         render_template_as_native_obj=True,
         params={

@@ -10,10 +10,10 @@ from typing import Literal
 from financial_feature_store.core.contracts import FeatureGroupName
 
 FeatureStoreType = Literal["batch", "real_time"]
-FeatureDomain = Literal["credit", "fraud", "aml", "churn"]
+FeatureDomain = Literal["credit", "fraud", "churn"]
 
 VALID_STORE_TYPES: tuple[FeatureStoreType, ...] = ("batch", "real_time")
-VALID_DOMAINS: tuple[FeatureDomain, ...] = ("credit", "fraud", "aml", "churn")
+VALID_DOMAINS: tuple[FeatureDomain, ...] = ("credit", "fraud", "churn")
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,7 @@ class DomainSpec:
     domain: FeatureDomain
     feature_groups: tuple[FeatureGroupName, ...]
     online_enabled: bool
+    schedule: str
     tutorial_source: str
     description: str
 
@@ -34,6 +35,7 @@ _SPECS: tuple[DomainSpec, ...] = (
         domain="credit",
         feature_groups=("customer_profiles", "card_window_aggs", "credit_applications"),
         online_enabled=False,
+        schedule="@daily",
         tutorial_source="batch-ai-systems/credit_scores,loan_approval",
         description="Batch offline features for credit scoring and loan approval.",
     ),
@@ -42,6 +44,7 @@ _SPECS: tuple[DomainSpec, ...] = (
         domain="fraud",
         feature_groups=("customer_profiles", "card_window_aggs"),
         online_enabled=False,
+        schedule="@daily",
         tutorial_source="batch-ai-systems/fraud_batch",
         description="Batch offline features for retrospective card fraud detection.",
     ),
@@ -50,6 +53,7 @@ _SPECS: tuple[DomainSpec, ...] = (
         domain="churn",
         feature_groups=("customer_profiles", "card_window_aggs"),
         online_enabled=False,
+        schedule="@daily",
         tutorial_source="batch-ai-systems/churn",
         description="Batch offline features for customer churn prediction.",
     ),
@@ -58,16 +62,9 @@ _SPECS: tuple[DomainSpec, ...] = (
         domain="fraud",
         feature_groups=("customer_profiles", "card_window_aggs"),
         online_enabled=True,
+        schedule="*/5 * * * *",
         tutorial_source="real-time-ai-systems/fraud_online",
-        description="Real-time online-materialized features for low-latency fraud scoring.",
-    ),
-    DomainSpec(
-        store_type="real_time",
-        domain="aml",
-        feature_groups=("customer_profiles", "card_window_aggs"),
-        online_enabled=True,
-        tutorial_source="real-time-ai-systems/aml",
-        description="Real-time online-materialized features for anti-money laundering.",
+        description="Scheduled 5-minute micro-batch online features for low-latency fraud scoring.",
     ),
 )
 

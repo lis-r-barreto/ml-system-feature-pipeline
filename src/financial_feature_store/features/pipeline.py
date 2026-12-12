@@ -586,7 +586,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         "--domain",
         choices=VALID_DOMAINS,
         default=os.environ.get("FEATURE_DOMAIN") or "credit",
-        help="Financial domain: credit, fraud, aml, or churn.",
+        help="Financial domain: credit, fraud, or churn.",
     )
     parser.add_argument("--num-customers", type=int, default=120)
     parser.add_argument("--backfill-days", type=int, default=90)

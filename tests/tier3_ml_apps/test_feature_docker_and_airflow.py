@@ -156,6 +156,8 @@ def test_feature_ingest_dags_are_oriented_by_store_type_and_domain() -> None:
         dag = getattr(ingest_module, dag_id)
         assert dag.dag_id == dag_id
         assert dag.catchup is False
+        assert dag.is_paused_upon_creation is False
+        assert dag.schedule_interval == spec.schedule
         assert dag.max_active_runs == 1
         assert spec.store_type in dag.tags
         assert spec.domain in dag.tags
