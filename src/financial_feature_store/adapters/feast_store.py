@@ -20,7 +20,7 @@ from feast import FeatureStore as _FeastClient
 from feast.repo_config import load_repo_config
 from feast.types import Float64, Int64, String
 
-from banking_fti.adapters._common import (
+from financial_feature_store.adapters._common import (
     filter_by_time_bounds,
     normalize_entity_frame,
     normalize_utc_ns,
@@ -29,7 +29,7 @@ from banking_fti.adapters._common import (
     select_feature_columns,
     verify_schema_hash,
 )
-from banking_fti.core.contracts import (
+from financial_feature_store.core.contracts import (
     CARD_WINDOW_AGGS_CONTRACT,
     CREDIT_APPLICATIONS_CONTRACT,
     CUSTOMER_PROFILES_CONTRACT,
@@ -39,9 +39,9 @@ from banking_fti.core.contracts import (
     FeatureGroupContract,
     FeatureGroupName,
 )
-from banking_fti.ports.feature_store import SchemaMismatchError, WriteReceipt
+from financial_feature_store.ports.feature_store import SchemaMismatchError, WriteReceipt
 
-DEFAULT_FEAST_PROJECT = "banking_feature_store"
+DEFAULT_FEAST_PROJECT = "financial_feature_store"
 _SCHEMA_HASHES_FILENAME = "_schema_hashes.json"
 
 _FEAST_DTYPES: Mapping[ColumnDType, Any] = {
@@ -157,7 +157,7 @@ def _make_feature_view(
         entities=entities,
         ttl=None,
         schema=_contract_fields(contract),
-        online=False,
+        online=True,
         offline=True,
         source=source,
         tags=tags,
@@ -260,13 +260,16 @@ class FeastFeatureStore:
         yaml_path = self._repo_path / "feature_store.yaml"
         if not yaml_path.exists():
             registry_path = (self._data_dir / "registry.db").resolve()
+            online_path = (self._data_dir / "online_store.db").resolve()
             yaml_path.write_text(
                 "\n".join(
                     [
                         f"project: {project}",
                         f"registry: {registry_path}",
                         "provider: local",
-                        "online_store: null",
+                        "online_store:",
+                        "  type: sqlite",
+                        f"  path: {online_path}",
                         "offline_store:",
                         "  type: file",
                         "entity_key_serialization_version: 3",
@@ -280,6 +283,8 @@ class FeastFeatureStore:
         repo_config = load_repo_config(self._repo_path, yaml_path)
         if data_dir is not None:
             repo_config.registry_config = str((self._data_dir / "registry.db").resolve())
+            if hasattr(repo_config, "online_store") and hasattr(repo_config.online_store, "path"):
+                repo_config.online_store.path = str((self._data_dir / "online_store.db").resolve())
         self._feast_store = _FeastClient(config=repo_config)
         if apply_on_init:
             self.apply()
@@ -297,6 +302,31 @@ class FeastFeatureStore:
     def apply(self) -> None:
         """Apply Stage 1 PoC Feast entities and FeatureViews to the local registry."""
         self._feast_store.apply(self._objects.apply_objects())
+
+    def materialize(
+        self,
+        start_date: datetime,
+        end_date: datetime,
+        *,
+        feature_views: Sequence[str] | None = None,
+    ) -> None:
+        """Materialize offline features into Feast's online store for real-time domains."""
+        target_views = (
+            list(feature_views)
+            if feature_views is not None
+            else list(self._objects.feature_views.keys())
+        )
+        for view_name in target_views:
+            contract_name: FeatureGroupName | None = None
+            for group_name in FEATURE_GROUP_CONTRACTS:
+                if view_name == group_name or view_name.startswith(f"{group_name}_"):
+                    contract_name = group_name
+                    break
+            if contract_name is None:
+                continue
+            df = self.read_feature_group(contract_name, start_time=start_date, end_time=end_date)
+            if not df.empty:
+                self._feast_store.write_to_online_store(view_name, df)
 
     def list_entities(self) -> list[Entity]:
         """Return entities currently registered in the Feast registry."""
@@ -442,7 +472,7 @@ class FeastFeatureStore:
             return empty_result.loc[:, [*base_df.columns, *added_cols]]
 
         if feature_refs:
-            row_order_col = "_banking_fti_row_order"
+            row_order_col = "_financial_feature_store_row_order"
             feast_entity_df = base_df.copy()
             feast_entity_df[row_order_col] = np.arange(len(feast_entity_df), dtype=np.int64)
             joined = self._feast_store.get_historical_features(

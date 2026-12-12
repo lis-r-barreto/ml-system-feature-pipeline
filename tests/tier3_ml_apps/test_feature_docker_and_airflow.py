@@ -12,7 +12,7 @@ from types import ModuleType
 import pytest
 import yaml
 
-from banking_fti.features import pipeline as feature_pipeline_mod
+from financial_feature_store.features import pipeline as feature_pipeline_mod
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _FORBIDDEN_CONTAINER_TOKENS = (
@@ -64,6 +64,9 @@ def test_feature_pipeline_cli_runs_backfill_and_incremental_drift_into_feast(
     assert exit_code == 0
 
     payload = json.loads(capsys.readouterr().out)
+    assert payload["store_type"] == "batch"
+    assert payload["domain"] == "credit"
+    assert payload["online_materialized"] is False
     assert payload["batches_run"] == 2
     assert payload["drift_detected"] is True
     assert payload["rows_written"]["customer_profiles"] == 30
@@ -71,6 +74,42 @@ def test_feature_pipeline_cli_runs_backfill_and_incremental_drift_into_feast(
     assert (data_dir / "card_window_aggs.parquet").exists()
     assert (data_dir / "credit_applications.parquet").exists()
     assert (data_dir / "registry.db").exists()
+
+
+def test_feature_pipeline_cli_real_time_fraud_materializes_online_store(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    repo_dir = tmp_path / "feast_repo"
+    data_dir = tmp_path / "feast_data"
+
+    exit_code = feature_pipeline_mod.main(
+        [
+            "--store-type",
+            "real_time",
+            "--domain",
+            "fraud",
+            "--data-source",
+            "simulator",
+            "--repo-path",
+            str(repo_dir),
+            "--data-dir",
+            str(data_dir),
+            "--num-customers",
+            "10",
+            "--backfill-days",
+            "7",
+            "--incremental-batches",
+            "0",
+        ]
+    )
+    assert exit_code == 0
+
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["store_type"] == "real_time"
+    assert payload["domain"] == "fraud"
+    assert payload["online_materialized"] is True
+    assert (data_dir / "online_store.db").exists()
 
 
 def test_feature_dockerfiles_and_compose_wire_feast_and_airflow_only() -> None:
@@ -114,7 +153,9 @@ def test_feature_ingest_dag_is_configured_for_feast_dataset() -> None:
     assert dag.dag_id == "feature_ingest"
     assert dag.catchup is False
     assert dag.max_active_runs == 1
-    assert {"data_source", "num_customers", "simulate_drift"}.issubset(set(dag.params.keys()))
+    assert {"store_type", "domain", "data_source", "num_customers", "simulate_drift"}.issubset(
+        set(dag.params.keys())
+    )
     task = dag.get_task("ingest_features")
     assert task.retries == 2
     assert task.retry_delay == timedelta(minutes=5)

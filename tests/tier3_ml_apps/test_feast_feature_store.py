@@ -15,17 +15,17 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from banking_fti.adapters.feast_store import FeastFeatureStore
-from banking_fti.adapters.in_memory import InMemoryFeatureStore
-from banking_fti.core.contracts import (
+from financial_feature_store.adapters.feast_store import FeastFeatureStore
+from financial_feature_store.adapters.in_memory import InMemoryFeatureStore
+from financial_feature_store.core.contracts import (
     CARD_WINDOW_AGGS_CONTRACT,
     CREDIT_APPLICATIONS_CONTRACT,
     CUSTOMER_PROFILES_CONTRACT,
     FeatureGroupName,
 )
-from banking_fti.features.pipeline import FeaturePipeline
-from banking_fti.features.simulator import BankingEventSimulator, SimulatorConfig
-from banking_fti.ports.feature_store import FeatureStore, SchemaMismatchError
+from financial_feature_store.features.pipeline import FeaturePipeline
+from financial_feature_store.features.simulator import BankingEventSimulator, SimulatorConfig
+from financial_feature_store.ports.feature_store import FeatureStore, SchemaMismatchError
 
 
 def _profiles_batch_1() -> pd.DataFrame:
@@ -130,10 +130,10 @@ def test_feature_repo_and_feast_store_apply_stage1_entities_and_views(tmp_path: 
     assert entities_mod.credit_card.join_key == "cc_num"
     assert entities_mod.loan_application.join_key == "application_id"
 
-    assert views_mod.customer_profiles.online is False
-    assert views_mod.card_window_aggs.online is False
-    assert views_mod.card_window_aggs_by_customer.online is False
-    assert views_mod.credit_applications.online is False
+    assert views_mod.customer_profiles.online is True
+    assert views_mod.card_window_aggs.online is True
+    assert views_mod.card_window_aggs_by_customer.online is True
+    assert views_mod.credit_applications.online is True
 
     store = FeastFeatureStore(tmp_path / "feast_repo")
     assert isinstance(store, FeatureStore)

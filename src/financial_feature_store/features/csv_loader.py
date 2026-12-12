@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from banking_fti.core.contracts import (
+from financial_feature_store.core.contracts import (
     CREDIT_APPLICATIONS_CONTRACT,
     CUSTOMER_PROFILES_CONTRACT,
     RAW_CARD_EVENTS_COLUMNS,

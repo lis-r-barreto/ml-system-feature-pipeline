@@ -1,16 +1,18 @@
-# ML System Feature Pipeline
+# Financial Feature Store — Feature Pipeline
 
-Containerized Banking Feature Engineering Pipeline with **Feast** (Offline Parquet Feature Store) and **Apache Airflow**.
+Containerized, domain-oriented **Financial Feature Store** pipeline with **Feast** (Offline Parquet & SQLite Online Store) and **Apache Airflow**.
 
-## Scope
+## Domain & Feature Store Matrix
 
-This repository is dedicated exclusively to the **Feature Pipeline (F)**:
-- Canonical Feature Group contracts & Pandera validation (`src/banking_fti/core/`)
-- Feature Store port & Feast Offline Parquet / In-Memory adapters (`src/banking_fti/ports/`, `src/banking_fti/adapters/`)
-- Causal window aggregations, CSV loader, synthetic simulator, and drift-aware ingestion (`src/banking_fti/features/`)
-- Feast repository (`feature_repo/`)
-- Airflow DAG (`dags/feature_ingest.py`)
-- Dockerized Feast + Airflow runtime (`docker/Dockerfile.feature`, `docker/Dockerfile.airflow`, `docker-compose.yml`)
+Pipelines are oriented by **feature store type** (`batch` vs `real_time`) and **financial domain** (`credit`, `fraud`, `aml`, `churn`), modeled after Hopsworks `batch-ai-systems` and `real-time-ai-systems` financial use cases:
+
+| Store Type | Domain | Online Materialization | Reference Use Case |
+| :--- | :--- | :--- | :--- |
+| `batch` | `credit` | No (offline Parquet) | `batch-ai-systems/credit_scores,loan_approval` |
+| `batch` | `fraud` | No (offline Parquet) | `batch-ai-systems/fraud_batch` |
+| `batch` | `churn` | No (offline Parquet) | `batch-ai-systems/churn` |
+| `real_time` | `fraud` | Yes (SQLite online store) | `real-time-ai-systems/fraud_online` |
+| `real_time` | `aml` | Yes (SQLite online store) | `real-time-ai-systems/aml` |
 
 ## GitFlow Branching Model
 
@@ -20,14 +22,15 @@ This repository is dedicated exclusively to the **Feature Pipeline (F)**:
 
 ## Docker Usage (Feast & Airflow)
 
-Run the Feast + Airflow stack with Docker Compose:
-
 ```bash
 # Start Airflow (PostgreSQL + Airflow standalone)
 make up
 
-# Run containerized Feast apply + feature ingestion batch
+# Run containerized Feast apply + feature ingestion batch (default: batch / credit)
 make feature
+
+# Run a real-time domain (e.g. real_time / fraud with online store materialization)
+FEATURE_STORE_TYPE=real_time FEATURE_DOMAIN=fraud make feature
 
 # Open Feast UI in Docker (http://localhost:8889)
 make feast-ui

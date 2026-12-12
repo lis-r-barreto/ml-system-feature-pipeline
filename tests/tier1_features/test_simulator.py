@@ -7,9 +7,9 @@ from datetime import UTC, datetime, timedelta
 import pandas as pd
 import pytest
 
-from banking_fti.core.contracts import HOME_OWNERSHIP_VALUES
-from banking_fti.core.validation import validate_raw_batch
-from banking_fti.features.simulator import BankingEventSimulator, SimulatorConfig
+from financial_feature_store.core.contracts import HOME_OWNERSHIP_VALUES
+from financial_feature_store.core.validation import validate_raw_batch
+from financial_feature_store.features.simulator import BankingEventSimulator, SimulatorConfig
 
 
 def test_simulator_is_deterministic_across_instances_for_same_seed() -> None:

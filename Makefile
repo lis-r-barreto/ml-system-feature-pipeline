@@ -18,7 +18,7 @@ test:
 check: lint format-check typecheck test
 
 fetch-data:
-	uv run python -m banking_fti.features.csv_loader --raw-dir data/raw
+	uv run python -m financial_feature_store.features.csv_loader --raw-dir data/raw
 
 up:
 	docker compose up --build -d

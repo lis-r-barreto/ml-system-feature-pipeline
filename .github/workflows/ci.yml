@@ -37,7 +37,7 @@ jobs:
       - name: Validate Conventional PR Title
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: uv run python -m banking_fti.governance.cli validate-commits --pr-title "$PR_TITLE"
+        run: uv run python -m financial_feature_store.governance.cli validate-commits --pr-title "$PR_TITLE"
 
   governance-and-quality:
     name: Governance, Lint, Typecheck & Tests

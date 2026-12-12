@@ -7,7 +7,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from banking_fti.core.contracts import CARD_WINDOW_AGGS_CONTRACT
+from financial_feature_store.core.contracts import CARD_WINDOW_AGGS_CONTRACT
 
 _EARTH_RADIUS_KM = 6371.0088
 _ONE_DAY_NS = 24 * 3600 * 1_000_000_000

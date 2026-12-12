@@ -10,16 +10,19 @@ stages:
           persist: true
 
   feature_ingest:
-    cmd: python -m banking_fti.features.pipeline --repo-path feature_repo --data-dir feature_repo/data --data-source ${features.data_source} --num-customers ${features.num_customers} --backfill-days ${features.backfill_days} --seed ${features.seed} --incremental-batches ${features.incremental_batches}
+    cmd: python -m financial_feature_store.features.pipeline --repo-path feature_repo --data-dir feature_repo/data --store-type ${features.store_type} --domain ${features.domain} --data-source ${features.data_source} --num-customers ${features.num_customers} --backfill-days ${features.backfill_days} --seed ${features.seed} --incremental-batches ${features.incremental_batches}
     deps:
       - feature_repo/data/registry.db
-      - src/banking_fti/core/contracts.py
-      - src/banking_fti/core/validation.py
-      - src/banking_fti/features/causal_aggs.py
-      - src/banking_fti/features/csv_loader.py
-      - src/banking_fti/features/pipeline.py
-      - src/banking_fti/features/simulator.py
+      - src/financial_feature_store/core/contracts.py
+      - src/financial_feature_store/core/validation.py
+      - src/financial_feature_store/domains/registry.py
+      - src/financial_feature_store/features/causal_aggs.py
+      - src/financial_feature_store/features/csv_loader.py
+      - src/financial_feature_store/features/pipeline.py
+      - src/financial_feature_store/features/simulator.py
     params:
+      - features.store_type
+      - features.domain
       - features.data_source
       - features.num_customers
       - features.backfill_days

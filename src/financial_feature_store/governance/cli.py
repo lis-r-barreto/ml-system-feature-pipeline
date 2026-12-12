@@ -9,7 +9,7 @@ import sys
 from collections.abc import Sequence
 from dataclasses import asdict
 
-from banking_fti.governance.gitflow import (
+from financial_feature_store.governance.gitflow import (
     OpenPullRequest,
     PromotionAction,
     extract_release_version_from_commit,

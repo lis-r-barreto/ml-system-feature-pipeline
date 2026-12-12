@@ -9,7 +9,7 @@ from typing import Protocol, runtime_checkable
 
 import pandas as pd
 
-from banking_fti.core.contracts import FeatureGroupName
+from financial_feature_store.core.contracts import FeatureGroupName
 
 
 class SchemaMismatchError(ValueError):

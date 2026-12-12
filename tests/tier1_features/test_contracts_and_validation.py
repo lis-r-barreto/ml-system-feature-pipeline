@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from banking_fti.core.contracts import (
+from financial_feature_store.core.contracts import (
     BATCH_CREDIT_RISK_OUTPUT_COLUMNS,
     CARD_WINDOW_AGGS_CONTRACT,
     CREDIT_APPLICATIONS_CONTRACT,
@@ -21,7 +21,7 @@ from banking_fti.core.contracts import (
     compute_combined_schema_hash,
     compute_schema_hash,
 )
-from banking_fti.core.validation import (
+from financial_feature_store.core.validation import (
     SchemaValidationError,
     validate_batch_credit_risk_inputs,
     validate_batch_credit_risk_outputs,

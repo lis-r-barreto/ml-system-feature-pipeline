@@ -111,48 +111,6 @@ wheels = [
 ]
 
 [[package]]
-name = "banking-fti"
-version = "0.1.0"
-source = { editable = "." }
-
-[package.optional-dependencies]
-dev = [
-    { name = "mypy" },
-    { name = "pandas-stubs" },
-    { name = "pre-commit" },
-    { name = "pytest" },
-    { name = "pytest-cov" },
-    { name = "pytest-xdist" },
-    { name = "pyyaml" },
-    { name = "ruff" },
-]
-feature = [
-    { name = "feast" },
-    { name = "numpy" },
-    { name = "pandas" },
-    { name = "pandera" },
-    { name = "pyarrow" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "feast", marker = "extra == 'feature'", specifier = ">=0.40" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.13" },
-    { name = "numpy", marker = "extra == 'feature'", specifier = ">=1.26" },
-    { name = "pandas", marker = "extra == 'feature'", specifier = ">=2.2,<3" },
-    { name = "pandas-stubs", marker = "extra == 'dev'", specifier = ">=2.2,<3" },
-    { name = "pandera", marker = "extra == 'feature'", specifier = ">=0.20" },
-    { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=3.5" },
-    { name = "pyarrow", marker = "extra == 'feature'", specifier = ">=17.0" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.3" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0" },
-    { name = "pytest-xdist", marker = "extra == 'dev'", specifier = ">=3.6" },
-    { name = "pyyaml", marker = "extra == 'dev'", specifier = ">=6.0" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.7" },
-]
-provides-extras = ["feature", "dev"]
-
-[[package]]
 name = "bigtree"
 version = "1.5.3"
 source = { registry = "https://pypi.org/simple" }
@@ -567,6 +525,48 @@ sdist = { url = "https://files.pythonhosted.org/packages/4a/7e/52bf857e95fbad84c
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3f/dd/9b153251469546d20f2d13a44f5d36d49408c579753fbd74355f486270ad/filelock-4.5.2-py3-none-any.whl", hash = "sha256:bd250d511fb69a67f480ede4ba2a92a88cfbf880157d4dd581bb116e5d79ff70", size = 249348, upload-time = "2026-12-12T17:44:35.16Z" },
 ]
+
+[[package]]
+name = "financial-feature-store"
+version = "0.1.0"
+source = { editable = "." }
+
+[package.optional-dependencies]
+dev = [
+    { name = "mypy" },
+    { name = "pandas-stubs" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "pytest-xdist" },
+    { name = "pyyaml" },
+    { name = "ruff" },
+]
+feature = [
+    { name = "feast" },
+    { name = "numpy" },
+    { name = "pandas" },
+    { name = "pandera" },
+    { name = "pyarrow" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "feast", marker = "extra == 'feature'", specifier = ">=0.40" },
+    { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.13" },
+    { name = "numpy", marker = "extra == 'feature'", specifier = ">=1.26" },
+    { name = "pandas", marker = "extra == 'feature'", specifier = ">=2.2,<3" },
+    { name = "pandas-stubs", marker = "extra == 'dev'", specifier = ">=2.2,<3" },
+    { name = "pandera", marker = "extra == 'feature'", specifier = ">=0.20" },
+    { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=3.5" },
+    { name = "pyarrow", marker = "extra == 'feature'", specifier = ">=17.0" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.3" },
+    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0" },
+    { name = "pytest-xdist", marker = "extra == 'dev'", specifier = ">=3.6" },
+    { name = "pyyaml", marker = "extra == 'dev'", specifier = ">=6.0" },
+    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.7" },
+]
+provides-extras = ["feature", "dev"]
 
 [[package]]
 name = "fsspec"

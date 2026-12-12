@@ -8,19 +8,19 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from banking_fti.adapters.in_memory import InMemoryFeatureStore
-from banking_fti.core.contracts import (
+from financial_feature_store.adapters.in_memory import InMemoryFeatureStore
+from financial_feature_store.core.contracts import (
     CUSTOMER_PROFILES_CONTRACT,
     HOME_OWNERSHIP_VALUES,
     RAW_CARD_EVENTS_COLUMNS,
 )
-from banking_fti.core.validation import validate_raw_batch
-from banking_fti.features.csv_loader import (
+from financial_feature_store.core.validation import validate_raw_batch
+from financial_feature_store.features.csv_loader import (
     generate_incremental_from_backfill,
     has_tutorial_csvs,
     load_tutorial_csv_backfill,
 )
-from banking_fti.features.pipeline import FeaturePipeline
+from financial_feature_store.features.pipeline import FeaturePipeline
 
 
 def _write_mini_tutorial_csvs(raw_dir: Path) -> None:

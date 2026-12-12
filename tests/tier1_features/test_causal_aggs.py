@@ -8,10 +8,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from banking_fti.core.contracts import CARD_WINDOW_AGGS_CONTRACT
-from banking_fti.core.validation import validate_card_window_aggs
-from banking_fti.features.causal_aggs import compute_card_window_aggs
-from banking_fti.features.simulator import BankingEventSimulator, SimulatorConfig
+from financial_feature_store.core.contracts import CARD_WINDOW_AGGS_CONTRACT
+from financial_feature_store.core.validation import validate_card_window_aggs
+from financial_feature_store.features.causal_aggs import compute_card_window_aggs
+from financial_feature_store.features.simulator import BankingEventSimulator, SimulatorConfig
 
 
 def _make_events_df(rows: list[tuple[str, str, str, str, float, float, float]]) -> pd.DataFrame:

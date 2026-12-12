@@ -8,7 +8,7 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 
-from banking_fti.adapters._common import (
+from financial_feature_store.adapters._common import (
     filter_by_time_bounds,
     normalize_entity_frame,
     prepare_write_frame,
@@ -16,12 +16,12 @@ from banking_fti.adapters._common import (
     select_feature_columns,
     verify_schema_hash,
 )
-from banking_fti.core.contracts import (
+from financial_feature_store.core.contracts import (
     EVENT_TIMESTAMP_COL,
     FEATURE_GROUP_CONTRACTS,
     FeatureGroupName,
 )
-from banking_fti.ports.feature_store import WriteReceipt
+from financial_feature_store.ports.feature_store import WriteReceipt
 
 
 class InMemoryFeatureStore:

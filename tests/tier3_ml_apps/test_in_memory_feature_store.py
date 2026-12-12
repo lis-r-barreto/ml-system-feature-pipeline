@@ -8,13 +8,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from banking_fti.adapters.in_memory import InMemoryFeatureStore
-from banking_fti.core.contracts import (
+from financial_feature_store.adapters.in_memory import InMemoryFeatureStore
+from financial_feature_store.core.contracts import (
     CARD_WINDOW_AGGS_CONTRACT,
     CREDIT_APPLICATIONS_CONTRACT,
     CUSTOMER_PROFILES_CONTRACT,
 )
-from banking_fti.ports.feature_store import FeatureStore, SchemaMismatchError
+from financial_feature_store.ports.feature_store import FeatureStore, SchemaMismatchError
 
 
 def _profiles_df() -> pd.DataFrame:

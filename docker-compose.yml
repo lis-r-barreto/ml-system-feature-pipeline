@@ -13,6 +13,8 @@ services:
     environment:
       <<: *feast-env
       FEATURE_DATA_SOURCE: ${FEATURE_DATA_SOURCE:-simulator}
+      FEATURE_STORE_TYPE: ${FEATURE_STORE_TYPE:-batch}
+      FEATURE_DOMAIN: ${FEATURE_DOMAIN:-credit}
     volumes:
       - ./data/raw:/app/data/raw:ro
       - feast_data:/app/feature_repo/data
@@ -57,10 +59,10 @@ services:
       airflow-postgres:
         condition: service_healthy
     environment:
-      FEAST_REPO_PATH: /home/airflow/banking-fti/feature_repo
-      FEAST_DATA_DIR: /home/airflow/banking-fti/feature_repo/data
-      RAW_DATA_DIR: /home/airflow/banking-fti/data/raw
-      BANKING_FTI_PYTHON: /home/airflow/banking-fti/.venv/bin/python
+      FEAST_REPO_PATH: /home/airflow/financial-feature-store/feature_repo
+      FEAST_DATA_DIR: /home/airflow/financial-feature-store/feature_repo/data
+      RAW_DATA_DIR: /home/airflow/financial-feature-store/data/raw
+      FINANCIAL_FS_PYTHON: /home/airflow/financial-feature-store/.venv/bin/python
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
@@ -74,8 +76,8 @@ services:
       - ./dags:/opt/airflow/dags
       - airflow_logs:/opt/airflow/logs
       - airflow_plugins:/opt/airflow/plugins
-      - feast_data:/home/airflow/banking-fti/feature_repo/data
-      - ./data/raw:/home/airflow/banking-fti/data/raw:ro
+      - feast_data:/home/airflow/financial-feature-store/feature_repo/data
+      - ./data/raw:/home/airflow/financial-feature-store/data/raw:ro
     command: ["standalone"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"]

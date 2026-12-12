@@ -6,13 +6,13 @@ from datetime import UTC, datetime
 
 import pandas as pd
 
-from banking_fti.core.contracts import (
+from financial_feature_store.core.contracts import (
     EVENT_TIMESTAMP_COL,
     FEATURE_GROUP_CONTRACTS,
     FeatureGroupContract,
     FeatureGroupName,
 )
-from banking_fti.ports.feature_store import SchemaMismatchError
+from financial_feature_store.ports.feature_store import SchemaMismatchError
 
 
 def to_utc_timestamp(dt: datetime) -> pd.Timestamp:

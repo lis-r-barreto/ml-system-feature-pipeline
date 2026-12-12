@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from banking_fti.governance.gitflow import (
+from financial_feature_store.governance.gitflow import (
     OpenPullRequest,
     SemVer,
     derive_next_semver,
@@ -314,7 +314,7 @@ def test_plan_release_to_main_pr_validates_branch_and_is_idempotent() -> None:
 def test_cli_validate_branch_and_commits_return_expected_exit_codes(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    from banking_fti.governance.cli import main
+    from financial_feature_store.governance.cli import main
 
     assert main(["validate-branch", "--branch", "feature/00-gitflow"]) == 0
     assert main(["validate-branch", "--branch", "hotfix/urgent"]) == 1
@@ -339,7 +339,7 @@ def test_cli_validate_branch_and_commits_return_expected_exit_codes(
 def test_cli_plan_promotion_outputs_json_action(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    from banking_fti.governance.cli import main
+    from financial_feature_store.governance.cli import main
 
     exit_code = main(
         [
@@ -382,7 +382,7 @@ def test_plan_develop_to_release_pr_ignores_stale_released_branches() -> None:
 def test_cli_plan_promotion_parses_github_rest_api_pr_payload(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    from banking_fti.governance.cli import main
+    from financial_feature_store.governance.cli import main
 
     github_prs = json.dumps(
         [
@@ -435,7 +435,7 @@ def test_plan_feature_to_develop_pr_returns_noop_when_no_commits_ahead() -> None
 def test_plan_main_to_develop_pr_and_cli_backmerge(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    from banking_fti.governance.cli import main
+    from financial_feature_store.governance.cli import main
 
     noop_plan = plan_main_to_develop_pr(commits_ahead=[], open_prs=[])
     assert noop_plan.action == "noop"
@@ -549,7 +549,7 @@ def test_extract_release_version_from_commit() -> None:
 def test_cli_plan_promotion_and_resolve_release_tag(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    from banking_fti.governance.cli import main
+    from financial_feature_store.governance.cli import main
 
     exit_code = main(
         [
@@ -677,7 +677,7 @@ def test_plan_develop_to_release_pr_noop_for_active_release_without_new_commits(
 def test_cli_plan_promotion_reuses_release_branch_with_open_promotion_pr(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    from banking_fti.governance.cli import main
+    from financial_feature_store.governance.cli import main
 
     open_prs = json.dumps(
         [

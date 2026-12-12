@@ -7,7 +7,7 @@ import pandas as pd
 import pandera.pandas as pa
 from pandera.errors import SchemaError, SchemaErrors
 
-from banking_fti.core.contracts import (
+from financial_feature_store.core.contracts import (
     HOME_OWNERSHIP_VALUES,
     RISK_BAND_VALUES,
     RawBankingBatch,

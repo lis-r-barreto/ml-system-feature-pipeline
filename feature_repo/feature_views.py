@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from banking_fti.adapters.feast_store import build_feast_objects
+from financial_feature_store.adapters.feast_store import build_feast_objects
 
 _DATA_DIR = Path(__file__).resolve().parent / "data"
 _objects = build_feast_objects(_DATA_DIR)

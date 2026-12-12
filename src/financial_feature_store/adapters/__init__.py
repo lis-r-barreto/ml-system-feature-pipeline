@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from banking_fti.adapters.feast_store import FeastFeatureStore
-from banking_fti.adapters.in_memory import InMemoryFeatureStore
+from financial_feature_store.adapters.feast_store import FeastFeatureStore
+from financial_feature_store.adapters.in_memory import InMemoryFeatureStore
 
 __all__ = [
     "FeastFeatureStore",

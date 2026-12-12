@@ -9,17 +9,17 @@ from typing import Any
 
 import pytest
 
-from banking_fti.adapters.in_memory import InMemoryFeatureStore
-from banking_fti.core.contracts import FEATURE_GROUP_CONTRACTS, RawBankingBatch
-from banking_fti.core.validation import SchemaValidationError
-from banking_fti.features.pipeline import (
+from financial_feature_store.adapters.in_memory import InMemoryFeatureStore
+from financial_feature_store.core.contracts import FEATURE_GROUP_CONTRACTS, RawBankingBatch
+from financial_feature_store.core.validation import SchemaValidationError
+from financial_feature_store.features.pipeline import (
     FeaturePipeline,
     FeaturePipelineEvent,
     _build_arg_parser,
     main,
     run_stage1_ingestion,
 )
-from banking_fti.features.simulator import BankingEventSimulator, SimulatorConfig
+from financial_feature_store.features.simulator import BankingEventSimulator, SimulatorConfig
 
 
 def test_feature_pipeline_backfill_persists_unencoded_features_stats_and_event() -> None:
@@ -159,7 +159,9 @@ def test_feature_pipeline_cli_data_source_defaults_to_env_var(
         return _DummySummary()
 
     monkeypatch.setenv("FEATURE_DATA_SOURCE", "simulator")
-    monkeypatch.setattr("banking_fti.features.pipeline.run_stage1_ingestion", _fake_ingestion)
+    monkeypatch.setattr(
+        "financial_feature_store.features.pipeline.run_stage1_ingestion", _fake_ingestion
+    )
     exit_code = main(["--repo-path", "feature_repo"])
     assert exit_code == 0
     assert recorded["data_source"] == "simulator"
@@ -208,7 +210,9 @@ def test_feature_pipeline_cli_empty_env_var_falls_back_to_auto(
 
         return _DummySummary()
 
-    monkeypatch.setattr("banking_fti.features.pipeline.run_stage1_ingestion", _fake_ingestion)
+    monkeypatch.setattr(
+        "financial_feature_store.features.pipeline.run_stage1_ingestion", _fake_ingestion
+    )
     exit_code = main(["--repo-path", "feature_repo"])
     assert exit_code == 0
     assert recorded["data_source"] == "auto"
@@ -228,7 +232,9 @@ def test_feature_pipeline_cli_invalid_env_var_fails_fast(
     def _fail_if_called(**kwargs: object) -> object:
         raise AssertionError(f"run_stage1_ingestion should not be called: {kwargs}")
 
-    monkeypatch.setattr("banking_fti.features.pipeline.run_stage1_ingestion", _fail_if_called)
+    monkeypatch.setattr(
+        "financial_feature_store.features.pipeline.run_stage1_ingestion", _fail_if_called
+    )
     with pytest.raises(SystemExit) as main_exc:
         main(["--repo-path", "feature_repo"])
     assert main_exc.value.code == 2
@@ -251,7 +257,9 @@ def test_feature_pipeline_cli_explicit_data_source_overrides_invalid_env_var(
 
         return _DummySummary()
 
-    monkeypatch.setattr("banking_fti.features.pipeline.run_stage1_ingestion", _fake_ingestion)
+    monkeypatch.setattr(
+        "financial_feature_store.features.pipeline.run_stage1_ingestion", _fake_ingestion
+    )
     exit_code = main(["--repo-path", "feature_repo", "--data-source", "simulator"])
     assert exit_code == 0
     assert recorded["data_source"] == "simulator"
@@ -264,8 +272,12 @@ def test_run_stage1_ingestion_rejects_invalid_data_source_before_io(
     def _fail_if_called(*args: object, **kwargs: object) -> object:
         raise AssertionError("Should fail fast before touching Feast or simulator")
 
-    monkeypatch.setattr("banking_fti.adapters.feast_store.FeastFeatureStore", _fail_if_called)
-    monkeypatch.setattr("banking_fti.features.simulator.BankingEventSimulator", _fail_if_called)
+    monkeypatch.setattr(
+        "financial_feature_store.adapters.feast_store.FeastFeatureStore", _fail_if_called
+    )
+    monkeypatch.setattr(
+        "financial_feature_store.features.simulator.BankingEventSimulator", _fail_if_called
+    )
 
     invalid_source: Any = "invalid"
     with pytest.raises(ValueError, match="data_source"):

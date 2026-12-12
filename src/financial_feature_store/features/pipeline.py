@@ -16,18 +16,25 @@ from typing import Literal
 import numpy as np
 import pandas as pd
 
-from banking_fti.core.contracts import (
+from financial_feature_store.core.contracts import (
     FEATURE_GROUP_CONTRACTS,
     FeatureGroupName,
     RawBankingBatch,
 )
-from banking_fti.core.validation import (
+from financial_feature_store.core.validation import (
     validate_card_events,
     validate_card_window_aggs,
     validate_raw_batch,
 )
-from banking_fti.features.causal_aggs import compute_card_window_aggs
-from banking_fti.ports.feature_store import FeatureStore, WriteReceipt
+from financial_feature_store.domains import (
+    VALID_DOMAINS,
+    VALID_STORE_TYPES,
+    FeatureDomain,
+    FeatureStoreType,
+    resolve_domain_spec,
+)
+from financial_feature_store.features.causal_aggs import compute_card_window_aggs
+from financial_feature_store.ports.feature_store import FeatureStore, WriteReceipt
 
 _LOGGER = logging.getLogger(__name__)
 _STD_FLOOR = 1e-6
@@ -356,10 +363,16 @@ class Stage1IngestionSummary:
     rows_written: Mapping[FeatureGroupName, int]
     total_rows: Mapping[FeatureGroupName, int]
     schema_hashes: Mapping[FeatureGroupName, str]
+    store_type: FeatureStoreType = "batch"
+    domain: FeatureDomain = "credit"
+    online_materialized: bool = False
 
     def to_dict(self) -> dict[str, object]:
         """Serialize ingestion summary to a JSON-compatible dictionary."""
         return {
+            "store_type": self.store_type,
+            "domain": self.domain,
+            "online_materialized": self.online_materialized,
             "repo_path": self.repo_path,
             "data_dir": self.data_dir,
             "data_source": self.data_source,
@@ -406,6 +419,8 @@ def run_stage1_ingestion(
     seed: int = 42,
     incremental_batches: int = 1,
     simulate_drift: bool = False,
+    store_type: FeatureStoreType = "batch",
+    domain: FeatureDomain = "credit",
     feature_store: FeatureStore | None = None,
     feature_pipeline: FeaturePipeline | None = None,
 ) -> Stage1IngestionSummary:
@@ -415,6 +430,7 @@ def run_stage1_ingestion(
     Orchestration and tests may inject either a FeatureStore or a fully configured
     FeaturePipeline instead.
     """
+    domain_spec = resolve_domain_spec(store_type, domain)
     if data_source not in _VALID_DATA_SOURCES:
         raise ValueError(
             f"Invalid data_source {data_source!r}; expected one of {_VALID_DATA_SOURCES}."
@@ -424,12 +440,12 @@ def run_stage1_ingestion(
     if feature_store is not None and feature_pipeline is not None:
         raise ValueError("Provide either feature_store or feature_pipeline, not both.")
 
-    from banking_fti.features.csv_loader import (
+    from financial_feature_store.features.csv_loader import (
         generate_incremental_from_backfill,
         has_tutorial_csvs,
         load_tutorial_csv_backfill,
     )
-    from banking_fti.features.simulator import BankingEventSimulator, SimulatorConfig
+    from financial_feature_store.features.simulator import BankingEventSimulator, SimulatorConfig
 
     resolved_raw_dir = Path(raw_dir) if raw_dir is not None else Path("data/raw")
     resolved_source: Literal["csv", "simulator"]
@@ -446,7 +462,7 @@ def run_stage1_ingestion(
     elif store is not None:
         pipeline = FeaturePipeline(feature_store=store)
     else:
-        from banking_fti.adapters.feast_store import FeastFeatureStore
+        from financial_feature_store.adapters.feast_store import FeastFeatureStore
 
         feast_store = FeastFeatureStore(repo_path=repo_path, data_dir=data_dir)
         pipeline = FeaturePipeline(feature_store=feast_store)
@@ -512,6 +528,14 @@ def run_stage1_ingestion(
     schema_hashes = {
         group_name: receipt.schema_hash for group_name, receipt in latest_result.receipts.items()
     }
+    online_materialized = False
+    active_store = pipeline._feature_store
+    if domain_spec.online_enabled and hasattr(active_store, "materialize"):
+        mat_end = datetime.now(tz=UTC)
+        mat_start = datetime(2020, 1, 1, tzinfo=UTC)
+        active_store.materialize(mat_start, mat_end, feature_views=domain_spec.feature_groups)
+        online_materialized = True
+
     return Stage1IngestionSummary(
         repo_path=resolved_repo_path,
         data_dir=resolved_data_dir,
@@ -521,6 +545,9 @@ def run_stage1_ingestion(
         rows_written=MappingProxyType(rows_written),
         total_rows=MappingProxyType(total_rows),
         schema_hashes=MappingProxyType(schema_hashes),
+        store_type=domain_spec.store_type,
+        domain=domain_spec.domain,
+        online_materialized=online_materialized,
     )
 
 
@@ -549,6 +576,18 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         default=os.environ.get("RAW_DATA_DIR", "data/raw"),
         help="Directory containing downloaded Hopsworks Tutorial CSV files.",
     )
+    parser.add_argument(
+        "--store-type",
+        choices=VALID_STORE_TYPES,
+        default=os.environ.get("FEATURE_STORE_TYPE") or "batch",
+        help="Feature store execution mode: batch (offline) or real_time (online materialized).",
+    )
+    parser.add_argument(
+        "--domain",
+        choices=VALID_DOMAINS,
+        default=os.environ.get("FEATURE_DOMAIN") or "credit",
+        help="Financial domain: credit, fraud, aml, or churn.",
+    )
     parser.add_argument("--num-customers", type=int, default=120)
     parser.add_argument("--backfill-days", type=int, default=90)
     parser.add_argument("--seed", type=int, default=42)
@@ -570,6 +609,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         seed=args.seed,
         incremental_batches=args.incremental_batches,
         simulate_drift=args.simulate_drift,
+        store_type=args.store_type,
+        domain=args.domain,
     )
     print(json.dumps(summary.to_dict(), sort_keys=True))
     return 0

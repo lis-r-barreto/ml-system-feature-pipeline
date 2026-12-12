@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from banking_fti.adapters.feast_store import build_feast_entities
+from financial_feature_store.adapters.feast_store import build_feast_entities
 
 _entities = build_feast_entities()
 
