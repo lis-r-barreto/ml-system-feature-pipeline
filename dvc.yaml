@@ -1,0 +1,37 @@
+stages:
+  feast_apply:
+    cmd: feast -c feature_repo apply
+    deps:
+      - feature_repo/feature_store.yaml
+      - feature_repo/entities.py
+      - feature_repo/feature_views.py
+    outs:
+      - feature_repo/data/registry.db:
+          persist: true
+
+  feature_ingest:
+    cmd: python -m financial_feature_store.features.pipeline --repo-path feature_repo --data-dir feature_repo/data --store-type ${features.store_type} --domain ${features.domain} --data-source ${features.data_source} --num-customers ${features.num_customers} --backfill-days ${features.backfill_days} --seed ${features.seed} --incremental-batches ${features.incremental_batches}
+    deps:
+      - feature_repo/data/registry.db
+      - src/financial_feature_store/core/contracts.py
+      - src/financial_feature_store/core/validation.py
+      - src/financial_feature_store/domains/registry.py
+      - src/financial_feature_store/features/causal_aggs.py
+      - src/financial_feature_store/features/csv_loader.py
+      - src/financial_feature_store/features/pipeline.py
+      - src/financial_feature_store/features/simulator.py
+    params:
+      - features.store_type
+      - features.domain
+      - features.data_source
+      - features.num_customers
+      - features.backfill_days
+      - features.seed
+      - features.incremental_batches
+    outs:
+      - feature_repo/data/customer_profiles.parquet:
+          persist: true
+      - feature_repo/data/card_window_aggs.parquet:
+          persist: true
+      - feature_repo/data/credit_applications.parquet:
+          persist: true
