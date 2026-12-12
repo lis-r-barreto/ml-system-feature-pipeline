@@ -59,6 +59,7 @@ services:
       airflow-postgres:
         condition: service_healthy
     environment:
+      PYTHONPATH: /home/airflow/financial-feature-store/src
       FEAST_REPO_PATH: /home/airflow/financial-feature-store/feature_repo
       FEAST_DATA_DIR: /home/airflow/financial-feature-store/feature_repo/data
       RAW_DATA_DIR: /home/airflow/financial-feature-store/data/raw

@@ -146,18 +146,25 @@ def test_feature_dockerfiles_and_compose_wire_feast_and_airflow_only() -> None:
     assert set(extras.keys()) == {"feature", "dev"}
 
 
-def test_feature_ingest_dag_is_configured_for_feast_dataset() -> None:
+def test_feature_ingest_dags_are_oriented_by_store_type_and_domain() -> None:
     pytest.importorskip("airflow")
+    from financial_feature_store.domains import list_domain_specs
+
     ingest_module = _load_dag_module(_REPO_ROOT / "dags" / "feature_ingest.py")
-    dag = ingest_module.feature_ingest_dag
-    assert dag.dag_id == "feature_ingest"
-    assert dag.catchup is False
-    assert dag.max_active_runs == 1
-    assert {"store_type", "domain", "data_source", "num_customers", "simulate_drift"}.issubset(
-        set(dag.params.keys())
-    )
-    task = dag.get_task("ingest_features")
-    assert task.retries == 2
-    assert task.retry_delay == timedelta(minutes=5)
-    assert task.execution_timeout is not None
-    assert any(outlet.uri == ingest_module.FEAST_FEATURES_DATASET_URI for outlet in task.outlets)
+    for spec in list_domain_specs():
+        dag_id = f"{spec.store_type}_{spec.domain}_feature_pipeline"
+        dag = getattr(ingest_module, dag_id)
+        assert dag.dag_id == dag_id
+        assert dag.catchup is False
+        assert dag.max_active_runs == 1
+        assert spec.store_type in dag.tags
+        assert spec.domain in dag.tags
+        assert {"data_source", "num_customers", "simulate_drift"}.issubset(set(dag.params.keys()))
+        task = dag.get_task("ingest_features")
+        assert task.retries == 2
+        assert task.retry_delay == timedelta(minutes=5)
+        assert task.execution_timeout is not None
+        expected_uri = (
+            f"file:///opt/airflow/datasets/{spec.store_type}_{spec.domain}_features_ready"
+        )
+        assert any(outlet.uri == expected_uri for outlet in task.outlets)
