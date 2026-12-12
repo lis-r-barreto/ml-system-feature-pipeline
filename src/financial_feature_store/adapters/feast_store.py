@@ -249,16 +249,31 @@ class FeastFeatureStore:
         data_dir: str | Path | None = None,
         project: str = DEFAULT_FEAST_PROJECT,
         apply_on_init: bool = True,
+        read_only: bool = False,
     ) -> None:
         self._repo_path = Path(repo_path).resolve()
         self._data_dir = (
             Path(data_dir).resolve() if data_dir is not None else self._repo_path / "data"
         )
-        self._repo_path.mkdir(parents=True, exist_ok=True)
-        self._data_dir.mkdir(parents=True, exist_ok=True)
+        self._read_only = read_only
+
+        if read_only:
+            if not self._data_dir.is_dir() or not (self._data_dir / "registry.db").is_file():
+                raise FileNotFoundError(
+                    f"Feature Store data not found at '{self._data_dir}' (missing registry.db). "
+                    "Run feature ingestion in ml-system-feature-pipeline first "
+                    "(e.g. `make feature`)."
+                )
+        else:
+            self._repo_path.mkdir(parents=True, exist_ok=True)
+            self._data_dir.mkdir(parents=True, exist_ok=True)
 
         yaml_path = self._repo_path / "feature_store.yaml"
         if not yaml_path.exists():
+            if read_only:
+                raise FileNotFoundError(
+                    f"Feast config not found at '{yaml_path}' in read-only mode."
+                )
             registry_path = (self._data_dir / "registry.db").resolve()
             online_path = (self._data_dir / "online_store.db").resolve()
             yaml_path.write_text(
@@ -281,12 +296,15 @@ class FeastFeatureStore:
 
         self._objects = build_feast_objects(self._data_dir)
         repo_config = load_repo_config(self._repo_path, yaml_path)
-        if data_dir is not None:
+        if read_only:
+            consumer_dir = Path(tempfile.mkdtemp(prefix="feast_consumer_"))
+            repo_config.registry_config = str((consumer_dir / "registry.db").resolve())
+        elif data_dir is not None:
             repo_config.registry_config = str((self._data_dir / "registry.db").resolve())
-            if hasattr(repo_config, "online_store") and hasattr(repo_config.online_store, "path"):
-                repo_config.online_store.path = str((self._data_dir / "online_store.db").resolve())
+        if hasattr(repo_config, "online_store") and hasattr(repo_config.online_store, "path"):
+            repo_config.online_store.path = str((self._data_dir / "online_store.db").resolve())
         self._feast_store = _FeastClient(config=repo_config)
-        if apply_on_init:
+        if read_only or apply_on_init:
             self.apply()
 
     @property
