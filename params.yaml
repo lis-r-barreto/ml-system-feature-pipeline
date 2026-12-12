@@ -1,0 +1,9 @@
+features:
+  store_type: batch
+  domain: credit
+  data_source: auto
+  num_customers: 120
+  backfill_days: 90
+  seed: 42
+  incremental_batches: 1
+  simulate_drift: false
