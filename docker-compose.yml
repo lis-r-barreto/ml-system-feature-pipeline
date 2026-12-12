@@ -25,7 +25,10 @@ services:
       dockerfile: docker/Dockerfile.feature
     environment:
       <<: *feast-env
-    command: ["feast", "-c", "/app/feature_repo", "ui", "--host", "0.0.0.0", "--port", "8889"]
+    command:
+      - sh
+      - -c
+      - uv pip install --no-cache grpcio grpcio-health-checking grpcio-reflection && feast -c /app/feature_repo ui --host 0.0.0.0 --port 8889
     ports:
       - "8889:8889"
     volumes:
