@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import datetime
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -124,4 +125,39 @@ class InMemoryFeatureStore:
         result = result.sort_values("_entity_row_order", kind="mergesort").drop(
             columns=["_entity_row_order"]
         )
+        return result.reset_index(drop=True)
+
+    def get_online_features(
+        self,
+        entity_rows: Sequence[Mapping[str, Any]],
+        feature_groups: Sequence[FeatureGroupName],
+        *,
+        exclude_labels: bool = True,
+    ) -> pd.DataFrame:
+        """Return latest feature values per entity key from in-memory tables."""
+        if not entity_rows:
+            return pd.DataFrame()
+        base = pd.DataFrame([dict(row) for row in entity_rows])
+        result = base.copy()
+        for group_name in feature_groups:
+            contract = FEATURE_GROUP_CONTRACTS[group_name]
+            join_key = resolve_join_key(result.columns, contract)
+            feature_cols = select_feature_columns(
+                contract,
+                result.columns,
+                exclude_labels=exclude_labels,
+            )
+            if not feature_cols:
+                continue
+            table = self.read_feature_group(group_name)
+            if table.empty:
+                for col in feature_cols:
+                    result[col] = np.nan
+                continue
+            latest = (
+                table.sort_values(EVENT_TIMESTAMP_COL, kind="mergesort")
+                .drop_duplicates(subset=[join_key], keep="last")
+                .loc[:, [join_key, *feature_cols]]
+            )
+            result = result.merge(latest, on=join_key, how="left", sort=False)
         return result.reset_index(drop=True)
