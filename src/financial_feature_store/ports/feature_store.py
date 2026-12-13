@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 import pandas as pd
 
@@ -58,6 +58,16 @@ class FeatureStore(Protocol):
         exclude_labels: bool = False,
     ) -> pd.DataFrame:
         """Perform a point-in-time backward join across `feature_groups` for `entity_df`."""
+        ...
+
+    def get_online_features(
+        self,
+        entity_rows: Sequence[Mapping[str, Any]],
+        feature_groups: Sequence[FeatureGroupName],
+        *,
+        exclude_labels: bool = True,
+    ) -> pd.DataFrame:
+        """Fetch latest materialized online features for `entity_rows` with low latency."""
         ...
 
     def get_schema_hash(self, group_name: FeatureGroupName) -> str | None:
