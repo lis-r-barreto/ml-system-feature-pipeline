@@ -512,3 +512,45 @@ class FeastFeatureStore:
 
         ordered_cols = [*base_df.columns, *added_cols]
         return joined.loc[:, ordered_cols]
+
+    def get_online_features(
+        self,
+        entity_rows: Sequence[Mapping[str, Any]],
+        feature_groups: Sequence[FeatureGroupName],
+        *,
+        exclude_labels: bool = True,
+    ) -> pd.DataFrame:
+        """Fetch latest materialized features from Feast's SQLite online store."""
+        if not entity_rows:
+            return pd.DataFrame()
+
+        normalized_rows = [{str(k): str(v) for k, v in row.items()} for row in entity_rows]
+        entity_keys = list(normalized_rows[0].keys())
+        seen_cols = pd.Index(entity_keys)
+        feature_refs: list[str] = []
+        added_cols: list[str] = []
+
+        for group_name in feature_groups:
+            contract = FEATURE_GROUP_CONTRACTS[group_name]
+            join_key = resolve_join_key(seen_cols, contract)
+            feature_cols = select_feature_columns(
+                contract,
+                seen_cols,
+                exclude_labels=exclude_labels,
+            )
+            if not feature_cols:
+                continue
+            seen_cols = seen_cols.append(pd.Index(feature_cols))
+            added_cols.extend(feature_cols)
+            view_name = self._objects.view_lookup[(group_name, join_key)]
+            feature_refs.extend(f"{view_name}:{col}" for col in feature_cols)
+
+        if not feature_refs:
+            return pd.DataFrame(normalized_rows)
+
+        online_df = self._feast_store.get_online_features(
+            features=feature_refs,
+            entity_rows=normalized_rows,
+        ).to_df()
+        ordered_cols = [col for col in [*entity_keys, *added_cols] if col in online_df.columns]
+        return online_df.loc[:, ordered_cols].reset_index(drop=True)
